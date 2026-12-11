@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#C8008F" />
+  <g fill="#FFE100">
+    <!-- Central core circle (R = 40) -->
+    <circle cx="256" cy="256" r="40" />
+    <!-- Upper-right blade: -60 deg to 0 deg, inner R=62, outer R=200 -->
+    <path d="M 287.00 202.31 L 356.00 82.79 A 200 200 0 0 1 456.00 256.00 L 318.00 256.00 A 62 62 0 0 0 287.00 202.31 Z" />
+    <!-- Upper-left blade: -180 deg to -120 deg -->
+    <path d="M 194.00 256.00 L 56.00 256.00 A 200 200 0 0 1 156.00 82.79 L 225.00 202.31 A 62 62 0 0 0 194.00 256.00 Z" />
+    <!-- Bottom blade: 60 deg to 120 deg -->
+    <path d="M 287.00 309.69 L 356.00 429.21 A 200 200 0 0 1 156.00 429.21 L 225.00 309.69 A 62 62 0 0 0 287.00 309.69 Z" />
+  </g>
+</svg>

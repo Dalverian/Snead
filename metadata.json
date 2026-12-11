@@ -1,0 +1,8 @@
+{
+  "name": "Rad-Con Scroller",
+  "description": "A 3D third-person radiological control game where you wear a yellow hazmat suit, hood, and orange gloves, carry a Geiger counter, and collect alpha, beta, gamma, and neutron radiation until the reactor reaches criticality. Playable offline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
