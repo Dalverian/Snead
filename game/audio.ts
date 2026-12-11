@@ -11,7 +11,9 @@ export class GeigerAudioEngine {
   public unlock() {
     if (typeof window === 'undefined') return;
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return;
       this.ctx = new AudioCtx();
       this.buildNoiseBuffer();
@@ -68,20 +70,19 @@ export class GeigerAudioEngine {
     this.humGain = gain;
   }
 
-  public update(dt: number, cpm: number, criticalityRatio: number, isPlaying: boolean) {
+  public update(dt: number, cpm: number, doseRatio: number, isPlaying: boolean) {
     if (!this.ctx || this.ctx.state !== 'running' || this.muted) return;
 
     if (this.humOsc && this.humGain) {
-      const targetFreq = 54 + criticalityRatio * 44;
-      const targetGain = isPlaying ? 0.018 + criticalityRatio * 0.03 : 0.01;
+      const targetFreq = 54 + doseRatio * 48;
+      const targetGain = isPlaying ? 0.018 + doseRatio * 0.032 : 0.01;
       this.humOsc.frequency.setTargetAtTime(targetFreq, this.ctx.currentTime, 0.15);
       this.humGain.gain.setTargetAtTime(targetGain, this.ctx.currentTime, 0.15);
     }
 
     if (!isPlaying) return;
 
-    // Poisson-like stochastic Geiger clicks driven by live CPM
-    const clicksPerSec = Math.min(34, Math.max(1.2, cpm / 28));
+    const clicksPerSec = Math.min(36, Math.max(1.2, cpm / 28));
     this.clickAccumulator += dt * clicksPerSec;
     if (this.clickAccumulator >= 1) {
       const jitter = 0.65 + Math.random() * 0.7;
@@ -114,75 +115,113 @@ export class GeigerAudioEngine {
     src.start(now);
   }
 
-  public playPickup(kind: RadiationKind) {
+  public playRamCollect() {
+    if (!this.ctx || this.ctx.state !== 'running' || this.muted) return;
+    const now = this.ctx.currentTime;
+    const freqs = [523.25, 659.25, 783.99];
+    freqs.forEach((f, idx) => {
+      if (!this.ctx) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, now + idx * 0.055);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.055);
+      gain.gain.linearRampToValueAtTime(0.13, now + idx * 0.055 + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.22);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now + idx * 0.055);
+      osc.stop(now + idx * 0.055 + 0.24);
+    });
+  }
+
+  public playRadiationHit(kind: RadiationKind) {
     if (!this.ctx || this.ctx.state !== 'running' || this.muted) return;
 
-    // Rapid Geiger click burst
-    this.playClick(0.22);
+    // Harsh Geiger crackle burst + warning buzz scaled to severity
+    this.playClick(0.28);
 
     const now = this.ctx.currentTime;
+    const isHeavy = kind === 'alpha' || kind === 'fast_neutron';
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
 
+    osc.type = 'sawtooth';
     if (kind === 'alpha') {
-      // Heavy rewarding dual-step chord feel
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(330, now);
-      osc.frequency.exponentialRampToValueAtTime(660, now + 0.14);
-      gain.gain.setValueAtTime(0.16, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(82, now + 0.3);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
     } else if (kind === 'fast_neutron') {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(520, now);
-      osc.frequency.exponentialRampToValueAtTime(980, now + 0.11);
-      gain.gain.setValueAtTime(0.11, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-    } else if (kind === 'thermal_neutron') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(587, now);
-      osc.frequency.exponentialRampToValueAtTime(740, now + 0.12);
-      gain.gain.setValueAtTime(0.12, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-    } else if (kind === 'beta') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(740, now);
-      osc.frequency.exponentialRampToValueAtTime(880, now + 0.07);
-      gain.gain.setValueAtTime(0.09, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.frequency.setValueAtTime(280, now);
+      osc.frequency.exponentialRampToValueAtTime(115, now + 0.22);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
     } else {
-      // Gamma high-frequency shimmer
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(1046, now);
-      osc.frequency.exponentialRampToValueAtTime(1318, now + 0.08);
-      gain.gain.setValueAtTime(0.09, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(180, now + 0.12);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
     }
 
-    osc.connect(gain);
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = isHeavy ? 680 : 950;
+
+    osc.connect(filter);
+    filter.connect(gain);
     gain.connect(this.ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.3);
+    osc.stop(now + 0.36);
   }
 
-  public playCriticalityReached() {
+  public playVictory() {
     if (!this.ctx || this.ctx.state !== 'running' || this.muted) return;
     const now = this.ctx.currentTime;
-    const notes = [261.63, 329.63, 392.0, 523.25, 659.25];
-
+    const notes = [392.0, 493.88, 587.33, 783.99];
     notes.forEach((freq, idx) => {
       if (!this.ctx) return;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
-      osc.type = idx === 0 ? 'sawtooth' : 'triangle';
-      osc.frequency.setValueAtTime(freq, now + idx * 0.07);
-      gain.gain.setValueAtTime(0.001, now + idx * 0.07);
-      gain.gain.linearRampToValueAtTime(0.12, now + idx * 0.07 + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.45);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+      gain.gain.linearRampToValueAtTime(0.13, now + idx * 0.08 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
       osc.connect(gain);
       gain.connect(this.ctx.destination);
-      osc.start(now + idx * 0.07);
-      osc.stop(now + 1.5);
+      osc.start(now + idx * 0.08);
+      osc.stop(now + 1.2);
     });
+  }
+
+  public playCriticalityDeath() {
+    if (!this.ctx || this.ctx.state !== 'running' || this.muted) return;
+    const now = this.ctx.currentTime;
+
+    // Criticality siren descending klaxon + Geiger saturation drone
+    for (let i = 0; i < 3; i++) {
+      const start = now + i * 0.34;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(620, start);
+      osc.frequency.exponentialRampToValueAtTime(210, start + 0.28);
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 1200;
+
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(0.14, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.31);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.32);
+    }
   }
 
   public dispose() {

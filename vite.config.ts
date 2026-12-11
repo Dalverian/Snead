@@ -16,17 +16,28 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
+        includeAssets: [
+          'icon.svg',
+          'apple-touch-icon.png',
+          'pwa-192x192.png',
+          'pwa-512x512.png',
+          'pwa-maskable-192x192.png',
+          'pwa-maskable-512x512.png',
+          '.well-known/assetlinks.json',
+        ],
         manifest: {
           id: '/',
           name: 'Rad-Con Scroller',
           short_name: 'Rad-Con 3D',
           description:
-            '3D third-person radiological control game. Collect alpha, beta, gamma, and neutron radiation with a Geiger counter until the reactor reaches criticality.',
+            '3D third-person radiological control game. Collect yellow red-taped RAM bags across escalating levels while avoiding alpha, beta, gamma, and neutron radiation.',
           theme_color: '#C8008F',
           background_color: '#0B1018',
-          display: 'standalone',
+          display: 'fullscreen',
+          display_override: ['fullscreen', 'standalone'],
           orientation: 'any',
+          categories: ['games', 'action'],
+          prefer_related_applications: false,
           start_url: '/',
           scope: '/',
           icons: [
@@ -41,6 +52,12 @@ export default defineConfig(({ mode }) => {
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
+            },
+            {
+              src: '/pwa-maskable-192x192.png',
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'maskable',
             },
             {
               src: '/pwa-maskable-512x512.png',

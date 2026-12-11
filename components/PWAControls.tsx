@@ -28,21 +28,21 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
         type="button"
         onClick={handleClick}
         className={`inline-flex items-center gap-2 rounded-lg border border-[#C8008F]/70 bg-[#C8008F] text-[#FFE100] font-semibold transition-colors hover:bg-[#ad007c] whitespace-nowrap shrink-0 cursor-pointer ${
-          compact ? 'px-3 py-2 text-xs' : 'px-4 py-2.5 text-sm'
+          compact ? 'min-h-[44px] sm:min-h-[36px] px-3 py-2 sm:py-1.5 text-xs' : 'min-h-[44px] px-4 py-2.5 text-sm'
         }`}
       >
         <DownloadIcon className="w-4 h-4 shrink-0" />
-        <span>{isInstallable ? 'Install Offline App' : isIOS ? 'Install on iOS' : 'Play Offline'}</span>
+        <span>{isInstallable ? 'Install App' : isIOS ? 'Install on iOS' : 'Play Offline'}</span>
       </button>
 
       {showGuide && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 safe-x safe-top safe-bottom"
           role="dialog"
           aria-modal="true"
           aria-labelledby="pwa-install-title"
         >
-          <div className="w-full max-w-md rounded-xl border border-slate-700 bg-[#111824] p-6 text-left shadow-2xl">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-xl border border-slate-700 bg-[#111824] p-5 sm:p-6 text-left shadow-2xl">
             <div className="flex items-center gap-3 mb-4">
               <RadiationSymbol className="w-11 h-11 shrink-0" />
               <div>
@@ -72,14 +72,15 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
             ) : (
               <ol className="space-y-2.5 text-sm text-slate-300 mb-6 list-decimal list-inside">
                 <li>
-                  Open this page in Chrome, Edge, or Brave (outside an embedded preview frame if needed).
+                  Open this app in Chrome on Android (or Edge / Brave on desktop).
                 </li>
                 <li>
-                  Click the <strong className="text-white">Install</strong> icon in the address bar or open the browser menu and select{' '}
-                  <strong className="text-white">Install Rad-Con Scroller</strong>.
+                  Tap the browser menu and select{' '}
+                  <strong className="text-white">Install app</strong> or{' '}
+                  <strong className="text-white">Add to Home screen</strong>.
                 </li>
                 <li>
-                  Once installed, the app runs standalone with its magenta-and-yellow trefoil icon and plays 100% offline.
+                  Launch from your home screen fullscreen with its magenta-and-yellow trefoil icon — works 100% offline.
                 </li>
               </ol>
             )}
@@ -87,7 +88,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
             <button
               type="button"
               onClick={() => setShowGuide(false)}
-              className="w-full rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 py-2.5 px-4 text-sm font-semibold transition-colors cursor-pointer"
+              className="w-full min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 py-2.5 px-4 text-sm font-semibold transition-colors cursor-pointer"
             >
               Close
             </button>
@@ -104,7 +105,7 @@ export const OfflineIndicator: React.FC = () => {
   if (isOnline) return null;
 
   return (
-    <div className="fixed top-4 left-1/2 -translate-x-1/2 z-40 rounded-lg border border-amber-400/50 bg-[#1a160c] px-4 py-2 text-xs font-medium text-amber-200 shadow-lg whitespace-nowrap">
+    <div className="fixed top-2 left-1/2 -translate-x-1/2 z-40 safe-top rounded-lg border border-amber-400/50 bg-[#1a160c] px-4 py-1.5 text-xs font-medium text-amber-200 shadow-lg whitespace-nowrap">
       Offline Mode — Running locally from cached assets
     </div>
   );

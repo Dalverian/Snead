@@ -5,7 +5,14 @@ export type RadiationKind =
   | 'fast_neutron'
   | 'thermal_neutron';
 
-export type GameStatus = 'menu' | 'playing' | 'criticality';
+export type GameStatus = 'menu' | 'playing' | 'win' | 'death';
+
+export type DecayStage =
+  | 'Nominal'
+  | 'Contaminated'
+  | 'Degraded'
+  | 'Severe Decay'
+  | 'Fatal Criticality';
 
 export interface RadiationSpec {
   kind: RadiationKind;
@@ -21,30 +28,40 @@ export interface RadiationSpec {
 
 export type RadiationCounts = Record<RadiationKind, number>;
 
+export interface HudEvent {
+  id: number;
+  type: 'ram' | 'radiation';
+  label: string;
+  detail: string;
+  hexColor: string;
+}
+
 export interface HudSnapshot {
-  score: number;
-  targetScore: number;
+  level: number;
+  ramCollected: number;
+  ramTarget: number;
+  dose: number;
+  maxDose: number;
+  decayStage: DecayStage;
   counts: RadiationCounts;
   cpm: number;
   kEff: number;
   elapsedSeconds: number;
-  nearestKind: RadiationKind | null;
-  lastPickup: {
-    id: number;
-    kind: RadiationKind;
-    points: number;
-    label: string;
-    symbol: string;
-    hexColor: string;
-  } | null;
+  damageFlashId: number;
+  lastEvent: HudEvent | null;
 }
 
 export interface RunSummary {
-  score: number;
+  outcome: 'win' | 'death';
+  level: number;
+  ramCollected: number;
+  ramTarget: number;
+  dose: number;
   elapsedSeconds: number;
   counts: RadiationCounts;
-  totalCollected: number;
-  isNewBestTime: boolean;
+  totalExposures: number;
+  isNewBestLevel: boolean;
+  zeroRamFailure: boolean;
 }
 
 export interface MobileInputState {
@@ -52,4 +69,5 @@ export interface MobileInputState {
   moveZ: number; // -1..1 (forward is -1)
   jump: boolean;
   turnDelta: number;
+  recenterCamera: boolean;
 }

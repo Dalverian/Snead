@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import type { RadiationKind } from '../types';
 import {
   ARENA_RADIUS,
+  HAZARD_HIT_RADIUS,
   PARTICLE_POOL_QUOTA,
-  PICKUP_RADIUS,
   RADIATION_ORDER,
   RADIATION_SPECS,
   REACTOR_CORE_RADIUS,
@@ -35,7 +35,7 @@ interface BurstRing {
 
 export interface RadiationFieldHandle {
   group: THREE.Group;
-  reset: () => void;
+  reset: (level?: number) => void;
   update: (
     dt: number,
     elapsed: number,
@@ -294,6 +294,7 @@ export function createRadiationField(
   }
 
   let nextId = 1;
+  let currentLevel = 1;
   const particles: ActiveParticle[] = [];
   const bursts: BurstRing[] = [];
 
@@ -308,7 +309,7 @@ export function createRadiationField(
       const z = Math.sin(angle) * r;
 
       // Avoid spawning right on top of player
-      if (Math.hypot(x - avoidX, z - avoidZ) < 4.5) continue;
+      if (Math.hypot(x - avoidX, z - avoidZ) < 6.8) continue;
 
       // Avoid structural pillars
       let blocked = false;
@@ -342,7 +343,9 @@ export function createRadiationField(
     const orbitRadius = Math.hypot(pos.x, pos.z);
     const orbitAngle = Math.atan2(pos.z, pos.x);
     const heading = Math.random() * Math.PI * 2;
-    const fastSpeed = kind === 'fast_neutron' ? 5.6 + Math.random() * 1.6 : 0;
+    const particleSpeedMult = 1 + Math.min(1.4, (currentLevel - 1) * 0.14);
+    const fastNeutronMult = 1 + Math.min(0.85, (currentLevel - 1) * 0.1);
+    const fastSpeed = kind === 'fast_neutron' ? (5.8 + Math.random() * 1.6) * fastNeutronMult : 0;
 
     particles.push({
       id: nextId++,
@@ -357,10 +360,14 @@ export function createRadiationField(
       orbitRadius,
       orbitSpeed:
         kind === 'thermal_neutron'
-          ? (Math.random() < 0.5 ? 1 : -1) * (0.24 + Math.random() * 0.14)
+          ? (Math.random() < 0.5 ? 1 : -1) * (0.11 + Math.random() * 0.07) * particleSpeedMult
           : kind === 'beta'
-            ? (Math.random() < 0.5 ? 1 : -1) * (0.14 + Math.random() * 0.1)
-            : 0,
+            ? (Math.random() < 0.5 ? 1 : -1) * (0.09 + Math.random() * 0.06) * particleSpeedMult
+            : kind === 'gamma'
+              ? (Math.random() < 0.5 ? 1 : -1) * (0.08 + Math.random() * 0.05) * particleSpeedMult
+              : kind === 'alpha'
+                ? (Math.random() < 0.5 ? 1 : -1) * (0.045 + Math.random() * 0.03) * particleSpeedMult
+                : 0,
       vx: Math.cos(heading) * fastSpeed,
       vz: Math.sin(heading) * fastSpeed,
     });
@@ -382,7 +389,8 @@ export function createRadiationField(
     bursts.push({ mesh: ring, material: mat, age: 0, maxAge: 0.42 });
   }
 
-  function reset() {
+  function reset(level = 1) {
+    currentLevel = Math.max(1, Math.floor(level));
     while (particles.length > 0) {
       const p = particles.pop()!;
       group.remove(p.mesh);
@@ -392,8 +400,12 @@ export function createRadiationField(
       group.remove(b.mesh);
       b.material.dispose();
     }
+    const extraLevel = currentLevel - 1;
     for (const kind of RADIATION_ORDER) {
-      const quota = PARTICLE_POOL_QUOTA[kind];
+      let quota = PARTICLE_POOL_QUOTA[kind];
+      if (kind === 'fast_neutron') quota += Math.min(3, Math.floor(extraLevel / 2));
+      if (kind === 'alpha') quota += Math.min(2, Math.floor(extraLevel / 3));
+      if (kind === 'beta' || kind === 'gamma') quota += Math.min(3, Math.floor(extraLevel / 2));
       for (let i = 0; i < quota; i++) {
         spawnParticle(kind, 0, 12);
       }
@@ -464,8 +476,8 @@ export function createRadiationField(
           }
         }
         p.baseY = 1.15;
-      } else if (p.kind === 'thermal_neutron' || p.kind === 'beta') {
-        // Smooth circular drift around reactor hall
+      } else if (p.orbitSpeed !== 0) {
+        // Smooth orbital drift around reactor hall
         p.orbitAngle += p.orbitSpeed * dt;
         const targetX = Math.cos(p.orbitAngle) * p.orbitRadius;
         const targetZ = Math.sin(p.orbitAngle) * p.orbitRadius;
@@ -517,8 +529,8 @@ export function createRadiationField(
       const specWeight = RADIATION_SPECS[p.kind].points >= 10 ? 2.2 : 1.0;
       radiationProximity += (specWeight * 165) / (1 + distSq * 0.28);
 
-      if (canCollect && dist <= PICKUP_RADIUS) {
-        const collectedKind = p.kind;
+      if (canCollect && dist <= HAZARD_HIT_RADIUS) {
+        const hitKind = p.kind;
         const cx = p.x;
         const cy = p.y;
         const cz = p.z;
@@ -526,11 +538,11 @@ export function createRadiationField(
         group.remove(p.mesh);
         particles.splice(i, 1);
 
-        spawnPickupBurst(collectedKind, cx, cy, cz);
-        onCollect(collectedKind, cx, cy, cz);
+        spawnPickupBurst(hitKind, cx, cy, cz);
+        onCollect(hitKind, cx, cy, cz);
 
-        // Respawn a fresh particle of the same kind elsewhere in the hall
-        spawnParticle(collectedKind, playerX, playerZ);
+        // Respawn a fresh particle of the same kind safely away from the player
+        spawnParticle(hitKind, playerX, playerZ);
       }
     }
 

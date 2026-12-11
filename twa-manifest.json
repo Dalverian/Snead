@@ -1,0 +1,33 @@
+{
+  "packageId": "com.radcon.scroller3d",
+  "host": "REPLACE_WITH_YOUR_DEPLOYED_HTTPS_HOST",
+  "name": "Rad-Con Scroller",
+  "launcherName": "Rad-Con 3D",
+  "display": "fullscreen",
+  "themeColor": "#C8008F",
+  "themeColorDark": "#0B1018",
+  "navigationColor": "#0B1018",
+  "navigationColorDark": "#0B1018",
+  "navigationDividerColor": "#0B1018",
+  "navigationDividerColorDark": "#0B1018",
+  "backgroundColor": "#0B1018",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://REPLACE_WITH_YOUR_DEPLOYED_HTTPS_HOST/pwa-512x512.png",
+  "maskableIconUrl": "https://REPLACE_WITH_YOUR_DEPLOYED_HTTPS_HOST/pwa-maskable-512x512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "radcon-release"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://REPLACE_WITH_YOUR_DEPLOYED_HTTPS_HOST/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "orientation": "default",
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "minSdkVersion": 24
+}

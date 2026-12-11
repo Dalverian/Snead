@@ -273,3 +273,67 @@ export function createContactShadowTexture(): THREE.CanvasTexture {
   tex.needsUpdate = true;
   return tex;
 }
+
+export function createRamLabelTexture(maxAnisotropy: number): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(256, 256);
+
+  // Classic yellow poly bag printed magenta radiation label
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(0, 0, 256, 256);
+
+  ctx.strokeStyle = '#c8008f';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(14, 14, 228, 228);
+
+  drawTrefoil2D(ctx, 128, 108, 66, '#c8008f');
+
+  ctx.fillStyle = '#c8008f';
+  ctx.font = 'bold 46px "Segoe UI", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('RAM', 128, 224);
+
+  return finalizeColorTexture(canvas, maxAnisotropy);
+}
+
+export function createVisorCrackTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(256, 256);
+  ctx.clearRect(0, 0, 256, 256);
+
+  // Impact center & spiderweb fractures across visor
+  const ox = 152;
+  const oy = 112;
+  ctx.strokeStyle = 'rgba(226, 232, 240, 0.85)';
+  ctx.lineWidth = 2.6;
+
+  const rays: [number, number][][] = [
+    [[ox, oy], [225, 42], [248, 26]],
+    [[ox, oy], [218, 142], [248, 178]],
+    [[ox, oy], [122, 198], [94, 242]],
+    [[ox, oy], [64, 134], [18, 152]],
+    [[ox, oy], [98, 56], [56, 18]],
+    [[ox, oy], [164, 38], [180, 10]],
+    [[118, 150], [162, 168], [198, 136]],
+    [[112, 82], [156, 68], [192, 84]],
+  ];
+
+  for (const path of rays) {
+    ctx.beginPath();
+    ctx.moveTo(path[0][0], path[0][1]);
+    for (let i = 1; i < path.length; i++) {
+      ctx.lineTo(path[i][0], path[i][1]);
+    }
+    ctx.stroke();
+  }
+
+  // Dark fracture stress core
+  ctx.fillStyle = 'rgba(20, 25, 32, 0.55)';
+  ctx.beginPath();
+  ctx.arc(ox, oy, 7, 0, Math.PI * 2);
+  ctx.fill();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
